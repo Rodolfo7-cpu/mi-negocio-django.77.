@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .models import Categoria, Producto, Cliente
 from .forms import CategoriaForm, ProductoForm, ClienteForm
+from django.core.paginator import Paginator
 
 # ---------- INICIO ----------
 def inicio(request):
@@ -39,9 +40,9 @@ def editar_categoria(request, pk):
             form.save()
             messages.success(request, 'Categoría actualizada correctamente.')
             return redirect('lista_categorias')
-        else:
-            form = CategoriaForm(instance=categoria)
-        return render(request, 'tienda/categorias/form.html', {'form': form, 'titulo': 'Editar Categoría'})
+    else:
+        form = CategoriaForm(instance=categoria)
+    return render(request, 'tienda/categorias/form.html', {'form': form, 'titulo': 'Editar Categoría'})
 
 @login_required
 def eliminar_categoria(request, pk):

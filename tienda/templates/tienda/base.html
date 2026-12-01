@@ -136,6 +136,105 @@
 
             footer { padding: 16px 12px; }
         }
+        
+        /* ===== MEJORAS UX ===== */
+
+        /* Foco visible (teclado) */
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid #2563eb; outline-offset: 2px;
+        }
+
+        /* Texto solo para lectores de pantalla */
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0,0,0,0); border: 0;
+        }
+
+        /* Sección actual en el menú */
+        header nav a.active { color: var(--blanco); border-bottom: 2px solid var(--blanco); }
+
+        /* Encabezado de página */
+        .page-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+        }
+        .page-header h2 { color: var(--secundario); }
+        .muted { color: #555; font-size: 14px; margin-top: 4px; }
+
+        /* Búsqueda y filtros */
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .filter-bar input, .filter-bar select {
+            padding: 10px 12px; border: 1px solid var(--secundario);
+            border-radius: 6px; font-size: 14px; background: var(--blanco);
+        }
+        .filter-bar input { flex: 1; min-width: 200px; }
+
+        /* Catálogo */
+        .product-grid {
+            display: grid; gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+        }
+        .product-card {
+            display: flex; flex-direction: column; background: var(--blanco);
+            border-radius: 8px; overflow: hidden; border-top: 4px solid var(--secundario);
+            box-shadow: 0 2px 6px rgba(41, 53, 112, 0.2);
+            transition: transform .15s, box-shadow .15s;
+        }
+        .product-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(41, 53, 112, 0.3); }
+        .product-card.is-inactive { opacity: .65; }
+
+        .product-image {
+            position: relative; height: 160px; background: #f7f1e6;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; }
+        .product-image .placeholder { font-size: 3rem; }
+        .product-image .badge { position: absolute; top: 10px; right: 10px; }
+
+        .product-body { padding: 14px 16px; flex: 1; }
+        .product-category {
+            font-size: 12px; text-transform: uppercase; letter-spacing: .05em;
+            color: var(--secundario); font-weight: bold;
+        }
+        .product-name { margin: 4px 0 8px; font-size: 17px; }
+        .product-price { font-size: 22px; font-weight: bold; margin-bottom: 10px; }
+
+        .product-actions {
+            display: flex; gap: 8px; padding: 12px 16px;
+            border-top: 1px solid var(--primario);
+        }
+        .product-actions .btn { flex: 1; text-align: center; margin: 0; }
+
+        /* Insignias de stock / estado */
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 999px;
+            font-size: 12px; font-weight: bold; color: var(--texto);
+        }
+        .badge-green  { background: var(--exito); }
+        .badge-yellow { background: var(--advertencia); }
+        .badge-red    { background: var(--error); }
+        .badge-gray   { background: #d9d9d9; }
+
+        /* Estado vacío / sin resultados */
+        .empty-state {
+            text-align: center; padding: 50px 20px; background: var(--blanco);
+            border: 2px dashed var(--secundario); border-radius: 8px;
+        }
+        .empty-icon { font-size: 3.5rem; }
+        .empty-state h3 { margin: 12px 0 4px; color: var(--secundario); }
+        .empty-state p { margin-bottom: 20px; }
+
+        /* Paginación */
+        .pagination {
+            display: flex; justify-content: center; align-items: center;
+            flex-wrap: wrap; gap: 16px; margin-top: 24px; font-weight: bold;
+        }
+        .pagination a { color: var(--secundario); }
+
+        /* Confirmación de borrado */
+        .confirm-card { max-width: 480px; margin: 40px auto; text-align: center; }
+        .confirm-card h2 { margin-bottom: 12px; }
+        .confirm-card p { margin-bottom: 20px; }
     </style>
 </head>
 <body>
@@ -144,21 +243,24 @@
         <button class="menu-toggle" id="menuToggle" type="button"
                 aria-label="Abrir menú" aria-expanded="false" aria-controls="menuPrincipal">&#9776;</button>
         <nav id="menuPrincipal">
-            <a href="{% url 'inicio' %}">Inicio</a>
-            <a href="{% url 'lista_productos' %}">Productos</a>
-            <a href="{% url 'lista_categorias' %}">Categorías</a>
-            <a href="{% url 'lista_clientes' %}">Clientes</a>
+            {% with u=request.resolver_match.url_name %}
+            <a href="{% url 'inicio' %}" {% if u == 'inicio' %}class="active" aria-current="page"{% endif %}>Inicio</a>
+            <a href="{% url 'lista_productos' %}" {% if 'producto' in u %}class="active" aria-current="page"{% endif %}>Productos</a>
+            <a href="{% url 'lista_categorias' %}" {% if 'categoria' in u %}class="active" aria-current="page"{% endif %}>Categorías</a>
+            <a href="{% url 'lista_clientes' %}" {% if 'cliente' in u %}class="active" aria-current="page"{% endif %}>Clientes</a>
             {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'dashboard' %}" {% if u == 'dashboard' %}class="active" aria-current="page"{% endif %}>Dashboard</a>
                 <span>👤 {{ user.username }}</span>
                 <form action="{% url 'logout' %}" method="post" style="display:inline;">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-danger" style="margin-left:10px;">Cerrar sesión</button>
                 </form>
             {% else %}
-                <a href="{% url 'login' %}">Iniciar sesión</a>
+                <a href="{% url 'login' %}" {% if u == 'login' %}class="active" aria-current="page"{% endif %}>Iniciar sesión</a>
             {% endif %}
+            {% endwith %}
         </nav>
+        
     </header>
 
     <div class="container">
@@ -168,9 +270,6 @@
                     <li class="{{ message.tags }}">{{ message }}</li>
                 {% endfor %}
             </ul>
-        {% endif %}
-
-        {% block content %}{% endblock %}
     </div>
     <footer>
         Proyecto Integrador - Software que Crece con tu Negocio - Rodolfo &copy;{% now "Y" %}
@@ -184,5 +283,6 @@
             btnMenu.setAttribute('aria-expanded', abierto);
         });
     </script>
+
 </body>
 </html>

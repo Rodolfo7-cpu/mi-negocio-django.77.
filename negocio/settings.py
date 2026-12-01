@@ -12,6 +12,9 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import dj_database_url
 import os 
 from pathlib import Path
+from django.contrib.messages import constants as message_constants
+
+MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
