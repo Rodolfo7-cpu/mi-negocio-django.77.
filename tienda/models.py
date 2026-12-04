@@ -28,6 +28,13 @@ class Producto(models.Model):
         verbose_name_plural = "Productos"
         ordering = ['nombre']
 
+    precio = models.DecimalField(max_digits=10, decimal_places=2,
+                             help_text="Precio de venta en pesos, con dos decimales.")
+    stock = models.IntegerField(default=0,
+                             help_text="Unidades disponibles. Con 0 el producto aparece como agotado.")
+    activo = models.BooleanField(default=True,
+                             help_text="Desmarca para ocultarlo del inicio.")
+
 class Cliente(models.Model):
     nombre = models.CharField(max_length=200)
     email = models.EmailField()

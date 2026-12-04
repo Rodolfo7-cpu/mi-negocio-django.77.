@@ -1,15 +1,28 @@
 {% extends 'tienda/base.html' %}
 {% block title %}Iniciar Sesión{% endblock %}
 {% block content %}
-<div class="card" style="max-width: 400px; margin: 0 auto;">
+<div class="card login-card">
     <h2>Iniciar Sesión</h2>
-    <form method="post">
+
+    {% if form.non_field_errors %}
+    <ul class="messages" role="alert">
+        <li class="error">Usuario o contraseña incorrectos. Revisa tus datos e inténtalo de nuevo.</li>
+    </ul>
+    {% endif %}
+
+    <form method="post" novalidate>
         {% csrf_token %}
-        {{ form.as_p }}
+
+        <label for="{{ form.username.id_for_label }}">Usuario</label>
+        <input type="text" name="username" id="{{ form.username.id_for_label }}"
+               class="form-control" value="{{ form.username.value|default:'' }}"
+               autocomplete="username" autofocus required>
+
+        <label for="{{ form.password.id_for_label }}">Contraseña</label>
+        <input type="password" name="password" id="{{ form.password.id_for_label }}"
+               class="form-control" autocomplete="current-password" required>
+
         <button type="submit" class="btn btn-primary">Entrar</button>
     </form>
-    {% if form.errors %}
-        <p style="color: #FC4F4F; margin-top: 10px;">Usuario o contraseña incorrectos.</p>
-    {% endif %}
 </div>
 {% endblock %}
