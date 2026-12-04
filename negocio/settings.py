@@ -13,10 +13,6 @@ import dj_database_url
 import os 
 from pathlib import Path
 from django.contrib.messages import constants as message_constants
-
-MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
-
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -85,7 +81,6 @@ DATABASES = {
     )
 }
 DATABASE_URL = os.environ.get("DATABASE_URL")
-DATABASES = {"default": dj_database_url.config(default=DATABASE_URL)}
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
@@ -108,7 +103,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-mx'
+LANGUAGE_CODE = 'es-mx'
 
 TIME_ZONE = 'America/Mexico_City'
 
@@ -132,7 +127,7 @@ STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
+EMAIL_BACKEND = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
